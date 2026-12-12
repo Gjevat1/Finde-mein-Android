@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14243a">
   <meta name="description" content="Finde mein Android – sichere Verwaltung eigener Android-Geräte.">
-  <title>Finde mein Android</title>
+  <title>Finde mein Android · V004</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -15,20 +17,20 @@
       <span class="brand-mark">⌖</span>
       <span><strong>Finde mein Android</strong><small>Geräteverwaltung</small></span>
     </a>
-    <span class="version">V001</span>
+    <span class="version">V004</span>
   </header>
   <main class="shell">
     <section class="welcome">
       <div>
         <p class="eyebrow">PERSÖNLICHE GERÄTEVERWALTUNG</p>
-        <h1>Deine Android-Geräte.<br><span>Alles an einem Ort.</span></h1>
+        <h1>Alle deine Geräte.<br><span>Ein klarer Überblick.</span></h1>
         <p class="intro">Verwalte deine eigenen Geräte über PC oder Smartphone. Die sichere Verbindung zu den Telefonen wird in den nächsten Entwicklungsstufen eingerichtet.</p>
       </div>
       <div class="radar" aria-hidden="true"><span>⌖</span></div>
     </section>
     <section class="notice" aria-live="polite">
       <span class="notice-icon">i</span>
-      <div><strong>V001 – Grundversion</strong><p>Dies ist zunächst das Dashboard. Es besteht noch keine Verbindung zu einem echten Android-Gerät. Einträge werden nur in diesem Browser gespeichert.</p></div>
+      <div><strong>Geräteverbindung noch nicht eingerichtet</strong><p>Die Einträge werden nur in diesem Browser gespeichert. Dein Handy wird dadurch noch nicht verbunden oder geortet. Mit Export und Import kannst du deine Liste sichern.</p></div>
     </section>
     <section class="section-heading">
       <div><p class="eyebrow">ÜBERSICHT</p><h2>Meine Geräte</h2></div>
@@ -41,6 +43,8 @@
     </section>
     <section class="device-panel">
       <div class="panel-heading"><h3>Geräteliste</h3><span class="local-label">LOKALE EINTRÄGE</span></div>
+      <div class="tool-row"><button class="secondary-button" id="exportDevices" type="button">Liste exportieren</button><button class="secondary-button" id="importDevices" type="button">Liste importieren</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+      <p class="form-hint" id="toolMessage" role="status"></p>
       <div id="deviceList" class="device-list">
         <div class="empty-state"><div class="empty-icon">▣</div><strong>Noch keine Geräte hinzugefügt</strong><p>Füge ein eigenes Android-Gerät hinzu. Die tatsächliche Kopplung folgt in einer späteren Version.</p><button class="text-button" id="emptyAdd" type="button">Erstes Gerät hinzufügen →</button></div>
       </div>
@@ -48,13 +52,14 @@
     <section class="next-panel">
       <div><p class="eyebrow">WEITERENTWICKLUNG</p><h2>Was als Nächstes kommt</h2><p>Wir bauen die Funktionen Schritt für Schritt und testen jede Version, bevor wir weitermachen.</p></div>
       <ol class="roadmap">
-        <li class="current"><span>01</span><div><strong>Dashboard und Geräteübersicht</strong><small>V001 · In Arbeit</small></div></li>
-        <li><span>02</span><div><strong>Android-App und Geräte koppeln</strong><small>Geplant</small></div></li>
-        <li><span>03</span><div><strong>Standort und Gerätestatus</strong><small>Geplant</small></div></li>
-        <li><span>04</span><div><strong>Alarm und Sicherheitsfunktionen</strong><small>Geplant</small></div></li>
+        <li class="done"><span>✓</span><div><strong>Dashboard und Geräteübersicht</strong><small>Erledigt</small></div></li>
+        <li class="current"><span>02</span><div><strong>Android-App und Gerät sicher koppeln</strong><small>Als Nächstes · App mit Gerätekennung vorhanden</small></div></li>
+        <li><span>03</span><div><strong>Standort und Gerätestatus</strong><small>Nach der Kopplung</small></div></li>
+        <li><span>04</span><div><strong>Anmeldung für das Dashboard</strong><small>Geplant</small></div></li>
+        <li><span>05</span><div><strong>Klingeln, Sperren, Fernlöschen</strong><small>Spätere Ausbaustufe · nur mit Bestätigung</small></div></li>
       </ol>
     </section>
-    <footer><span>Finde mein Android · V001</span><span>Privates Projekt · Keine heimliche Überwachung</span></footer>
+    <footer><span>Finde mein Android · V004</span><span>Privates Projekt · Keine heimliche Überwachung</span></footer>
   </main>
   <dialog id="deviceDialog">
     <form id="deviceForm">
@@ -63,8 +68,11 @@
       <input id="deviceName" name="deviceName" maxlength="40" placeholder="z. B. Mein Samsung S24 Ultra" required>
       <label for="deviceModel">Modell (optional)</label>
       <input id="deviceModel" name="deviceModel" maxlength="60" placeholder="z. B. Samsung Galaxy S24 Ultra">
+      <label for="deviceId">Gerätekennung aus der Android-App (optional)</label>
+      <input id="deviceId" name="deviceId" maxlength="36" placeholder="z. B. 123e4567-e89b-12d3-a456-426614174000" autocomplete="off" spellcheck="false">
+      <p class="form-hint" id="idError" style="color:#b3261e" hidden>Die Kennung muss wie eine UUID aussehen (8-4-4-4-12 Zeichen).</p>
       <p class="form-hint">Dies speichert vorerst nur einen Eintrag in diesem Browser. Das Gerät wird dadurch noch nicht verbunden oder geortet.</p>
-      <div class="dialog-actions"><button class="secondary-button" id="cancelDialog" type="button">Abbrechen</button><button class="primary-button" type="submit">Eintrag speichern</button></div>
+      <div class="dialog-actions"><button class="secondary-button" id="cancelDialog" type="button">Abbrechen</button><button class="primary-button" type="submit">Gerät speichern</button></div>
     </form>
   </dialog>
   <script src="app.js"></script>
